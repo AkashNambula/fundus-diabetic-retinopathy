@@ -4,125 +4,199 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Prediction - DR Detection</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
-    <script>
-        function previewImage(event) {
-            var reader = new FileReader();
-            reader.onload = function () {
-                var output = document.getElementById('preview-img');
-                output.src = reader.result;
-            }
-            reader.readAsDataURL(event.target.files[0]);
-        }
-    </script>
+    <title>Diagnostic Center - Dr. Retina</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=6">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 
 <body>
-    <!-- Dark Header -->
-    <header class="header-dark">
-        <h1>Diabetic Retinopathy Classification</h1>
-        <nav class="header-nav">
-            <a href="{{ url_for('index') }}">Home</a>
-            <a href="{{ url_for('logout') }}">Logout</a>
-        </nav>
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-eye-medical"></i> NeuroRetina Clinic
+            </div>
+            <nav class="nav-links">
+                <a href="{{ url_for('index') }}">Home</a>
+                <a href="{{ url_for('logout') }}">Logout</a>
+            </nav>
+        </div>
     </header>
 
-    <main class="prediction-main">
+    <main class="container">
+        <div style="margin-bottom: 30px;">
+            <h2><i class="fas fa-microscope"></i> Diagnostic Imaging Center</h2>
+            <p style="color: var(--text-muted);">Upload patient fundus scans for automated AI analysis.</p>
+        </div>
 
-        <!-- Upload Section -->
-        <div class="upload-section-new">
-            <!-- Circular Preview -->
-            <div class="image-preview-circle">
-                {% if image_file %}
-                <img src="{{ url_for('static', filename='../uploads/' ~ image_file) }}" id="preview-img"
-                    alt="Uploaded Eye">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px;">
+            <!-- Upload Section -->
+            <div class="clinical-card" style="margin: 0; max-width: none;">
+                <h3 style="text-align: center; margin-bottom: 20px;">Upload Scan</h3>
+
+                <form method="POST" action="{{ url_for('prediction') }}" enctype="multipart/form-data" id="uploadForm">
+                    <div class="upload-area" id="dropArea">
+                        <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                        <div style="font-weight: 600; font-size: 1.1rem; margin-bottom: 5px;">Click or Drop Image Here
+                        </div>
+                        <div style="color: var(--text-muted); font-size: 0.9rem;">Supported formats: JPG, PNG • Max
+                            size: 5MB</div>
+                        <input type="file" name="image" id="fileInput" style="display: none;" accept="image/*" required
+                            onchange="handleFiles(this.files)">
+                    </div>
+
+                    <div id="previewContainer" style="display: none; text-align: center; margin-top: 20px;">
+                        <img src="" alt="Preview" id="previewImg"
+                            style="max-width: 100%; max-height: 250px; border-radius: var(--radius-md); border: 2px solid var(--border-color);">
+                        <div style="margin-top: 10px;">
+                            <button type="button" class="btn btn-secondary" onclick="resetUpload()">Remove</button>
+                        </div>
+                    </div>
+
+                    <div style="text-align: center; margin-top: 30px;">
+                        <button type="submit" class="btn btn-primary" id="analyzeBtn" disabled style="width: 100%;">
+                            <i class="fas fa-search-plus"></i> Analyze Scan
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Results Section -->
+            <div class="clinical-card" style="margin: 0; max-width: none; background-color: white;">
+                <h3 style="text-align: center; margin-bottom: 20px;">Analysis Report</h3>
+
+                {% if prediction %}
+                <div class="result-box">
+                    <div
+                        style="font-size: 0.9rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 1px;">
+                        AI Diagnosis</div>
+
+                    {% if prediction == 'No Diabetic Retinopathy' %}
+                    <div class="diagnosis-badge bg-no-disease">{{ prediction }}</div>
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle"></i> No signs of retinopathy detected. Routine follow-up
+                        recommended.
+                    </div>
+                    {% elif prediction == 'Mild DR' %}
+                    <div class="diagnosis-badge bg-mild">{{ prediction }}</div>
+                    <div class="alert" style="background-color: #fff3cd; color: #856404; border: 1px solid #ffeeba;">
+                        <i class="fas fa-exclamation-circle"></i> Early signs detected. Monitor closely.
+                    </div>
+                    {% elif prediction == 'Moderate DR' %}
+                    <div class="diagnosis-badge bg-moderate">{{ prediction }}</div>
+                    <div class="alert" style="background-color: #ffe8cc; color: #e8590c; border: 1px solid #ffd8a8;">
+                        <i class="fas fa-exclamation-triangle"></i> Moderate progression. Medical intervention advised.
+                    </div>
+                    {% elif prediction == 'Severe DR' %}
+                    <div class="diagnosis-badge bg-severe">{{ prediction }}</div>
+                    <div class="alert alert-error">
+                        <i class="fas fa-skull-crossbones"></i> Severe condition. Immediate specialist referral
+                        required.
+                    </div>
+                    {% elif prediction == 'Proliferative DR' %}
+                    <div class="diagnosis-badge bg-pdr">{{ prediction }}</div>
+                    <div class="alert alert-error" style="background-color: #ffe3e3; color: #c92a2a;">
+                        <i class="fas fa-radiation"></i> Critical stage. Urgent treatment protocol initiated.
+                    </div>
+                    {% endif %}
+
+                    <div
+                        style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; text-align: left;">
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px;">
+                            <div style="color: var(--text-muted); font-size: 0.8rem;">Patient ID</div>
+                            <div style="font-weight: 600;">ANON-{{ range(1000, 9999) | random }}</div>
+                        </div>
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px;">
+                            <div style="color: var(--text-muted); font-size: 0.8rem;">Analysis Date</div>
+                            <div style="font-weight: 600;">Today</div>
+                        </div>
+                    </div>
+                </div>
                 {% else %}
-                <img src="{{ url_for('static', filename='OIP.webp') }}" id="preview-img" alt="Preview">
+                <div style="text-align: center; color: var(--text-muted); padding: 40px 0; opacity: 0.6;">
+                    <i class="fas fa-file-medical-alt"
+                        style="font-size: 4rem; margin-bottom: 20px; color: #dee2e6;"></i>
+                    <p>No active report. Upload a scan to generate analysis.</p>
+                </div>
                 {% endif %}
-            </div>
 
-            <!-- Form -->
-            <form method="POST" action="{{ url_for('prediction') }}" enctype="multipart/form-data"
-                style="flex-direction: row; align-items: center; gap: 10px; background: none; box-shadow: none; border: none;">
-                <input type="file" name="image" accept="image/*" required onchange="previewImage(event)"
-                    style="background: #e0e0e0; border: none; padding: 10px; border-radius: 5px;">
-                <button type="submit" style="margin: 0; padding: 10px 20px;">Submit</button>
-            </form>
-        </div>
-
-        <!-- Result Text -->
-        <div class="dataset-text">
-            Diabetic Retinopathy Classification is :
-            <span class="highlight-prediction">{{ prediction if prediction else '...' }}</span>
-        </div>
-
-        <!-- Reference Cards (Footer) -->
-        <div class="reference-cards-container">
-            <!-- No Disease -->
-            <div class="ref-card">
-                <div class="ref-card-img">
-                    <img src="{{ url_for('static', filename='eye_diagram_hq.png') }}" alt="No DR">
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                <div style="margin-top: 20px;">
+                    {% for message in messages %}
+                    <div class="alert alert-error">{{ message }}</div>
+                    {% endfor %}
                 </div>
-                <div class="ref-card-label bg-no-disease">
-                    No disease visible
-                </div>
-            </div>
-
-            <!-- Mild -->
-            <div class="ref-card">
-                <div class="ref-card-img">
-                    <img src="{{ url_for('static', filename='eye_diagram_hq.png') }}" alt="Mild">
-                </div>
-                <div class="ref-card-label bg-mild">
-                    Mild nonproliferative diabetic retinopathy (NPDR)
-                </div>
-            </div>
-
-            <!-- Moderate -->
-            <div class="ref-card">
-                <div class="ref-card-img">
-                    <img src="{{ url_for('static', filename='eye_diagram_hq.png') }}" alt="Moderate">
-                </div>
-                <div class="ref-card-label bg-moderate">
-                    Moderate NPDR
-                </div>
-            </div>
-
-            <!-- Severe -->
-            <div class="ref-card">
-                <div class="ref-card-img">
-                    <img src="{{ url_for('static', filename='eye_diagram_hq.png') }}" alt="Severe">
-                </div>
-                <div class="ref-card-label bg-severe">
-                    Severe NPDR
-                </div>
-            </div>
-
-            <!-- PDR -->
-            <div class="ref-card">
-                <div class="ref-card-img">
-                    <img src="{{ url_for('static', filename='eye_diagram_hq.png') }}" alt="PDR">
-                </div>
-                <div class="ref-card-label bg-pdr">
-                    PDR <br><span style="font-size: 0.8rem; font-weight: normal;">New vessel</span>
-                </div>
+                {% endif %}
+                {% endwith %}
             </div>
         </div>
-
-        <!-- Flash Messages (Hidden or subtle) -->
-        {% with messages = get_flashed_messages() %}
-        {% if messages %}
-        <div style="margin-top: 20px; color: red;">
-            {% for message in messages %}
-            <p>{{ message }}</p>
-            {% endfor %}
-        </div>
-        {% endif %}
-        {% endwith %}
-
     </main>
+
+    <script>
+        const dropArea = document.getElementById('dropArea');
+        const fileInput = document.getElementById('fileInput');
+        const previewContainer = document.getElementById('previewContainer');
+        const previewImg = document.getElementById('previewImg');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+
+        // Click to upload
+        dropArea.addEventListener('click', () => fileInput.click());
+
+        // Drag & Drop
+        dropArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropArea.style.backgroundColor = '#e6f2ff';
+            dropArea.style.borderColor = 'var(--primary-color)';
+        });
+
+        dropArea.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            dropArea.style.backgroundColor = '#f0f8ff';
+            dropArea.style.borderColor = 'var(--secondary-color)';
+        });
+
+        dropArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropArea.style.backgroundColor = '#f0f8ff';
+            dropArea.style.borderColor = 'var(--secondary-color)';
+            fileInput.files = e.dataTransfer.files;
+            handleFiles(fileInput.files);
+        });
+
+        function handleFiles(files) {
+            if (files.length > 0) {
+                const file = files[0];
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        previewImg.src = e.target.result;
+                        dropArea.style.display = 'none';
+                        previewContainer.style.display = 'block';
+                        analyzeBtn.disabled = false;
+                    }
+                    reader.readAsDataURL(file);
+                }
+            }
+        }
+
+        function resetUpload() {
+            fileInput.value = '';
+            previewContainer.style.display = 'none';
+            dropArea.style.display = 'block';
+            analyzeBtn.disabled = true;
+        }
+
+        {% if image_file %}
+        const uploadedPath = "{{ url_for('static', filename='../uploads/' ~ image_file) }}";
+        previewImg.src = uploadedPath;
+        dropArea.style.display = 'none';
+        previewContainer.style.display = 'block';
+        analyzeBtn.disabled = false;
+        {% endif %}
+    </script>
 </body>
 
 </html>

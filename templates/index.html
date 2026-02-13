@@ -5,60 +5,78 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Diabetic Retinopathy Classification</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=2">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=5">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 
 <body>
     <header>
-        <div
-            style="display: flex; justify-content: space-between; align-items: center; max-width: 1400px; margin: 0 auto; width: 100%;">
-            <div class="logo">Diabetic Retinopathy Classification</div>
-            <nav>
-                <ul>
-                    <li><a href="{{ url_for('index') }}">Home</a></li>
-                    <li><a href="{{ url_for('login') }}">Login</a></li>
-                    <li><a href="{{ url_for('register') }}">Register</a></li>
-                    <li><a href="{{ url_for('prediction') }}">Prediction</a></li>
-                </ul>
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-eye-medical"></i> NeuroRetina Clinic
+            </div>
+            <nav class="nav-links">
+                <a href="{{ url_for('index') }}" class="active">Home</a>
+                <a href="{{ url_for('login') }}">Login</a>
+                <a href="{{ url_for('register') }}">Register</a>
+                <a href="{{ url_for('prediction') }}">Prediction Center</a>
             </nav>
         </div>
     </header>
-    <main>
-        <div class="hero-section">
-            <img src="{{ url_for('static', filename='eye_diagram_hq.png') }}?v=1"
-                alt="Normal Eye vs Diabetic Retinopathy" class="hero-img">
+
+    <main class="container">
+        <!-- Hero Section -->
+        <div class="hero-container">
+            <div class="hero-text">
+                <h1>Advanced AI for Retinal Health</h1>
+                <p>
+                    Early detection of Diabetic Retinopathy saves vision. Our deep learning model analyzes retina fundus
+                    images to classify severity with clinical precision.
+                </p>
+                <div style="margin-top: 20px;">
+                    <a href="{{ url_for('login') }}" class="btn btn-primary">Secure Staff Login</a>
+                    <a href="#about" class="btn btn-secondary">Learn More</a>
+                </div>
+            </div>
+            <div class="hero-img-container">
+                <img src="{{ url_for('static', filename='eye_diagram_hq.png') }}" alt="Retinal Diagram"
+                    class="hero-img">
+            </div>
         </div>
 
-        <div class="about-section">
-            <div class="section-title">
-                <h2>About Project</h2>
+        <!-- About Section -->
+        <div id="about">
+            <div style="text-align: center; margin-bottom: 40px;">
+                <h2>Clinical Overview</h2>
+                <div style="width: 60px; height: 4px; background: var(--primary-color); margin: 10px auto;"></div>
             </div>
 
-            <div class="grid-2-col">
-                <div class="col">
-                    <h3>Problem:</h3>
+            <div class="info-section">
+                <div class="info-card">
+                    <h3><i class="fas fa-exclamation-triangle" style="color: #ffc107;"></i> The Problem</h3>
                     <p>
-                        Diabetic Retinopathy (DR) is a common complication of diabetes mellitus, which causes lesions on
-                        the retina that effect vision. If it is not detected early, it can lead to blindness.
-                        Unfortunately, DR is not a reversible process, and treatment only sustains vision. DR early
-                        detection and treatment can significantly reduce the risk of vision loss. The manual diagnosis
-                        process of DR retina fundus images by ophthalmologists is time, effort and cost-consuming and
-                        prone to misdiagnosis unlike computer-aided methods.
+                        Diabetic Retinopathy (DR) complications effect vision silently. Manual diagnosis is
+                        time-consuming and prone to error. Early detection is critical as DR is often irreversible once
+                        advanced.
                     </p>
                 </div>
-                <div class="col">
-                    <h3>Solution:</h3>
+                <div class="info-card">
+                    <h3><i class="fas fa-robot" style="color: var(--primary-color);"></i> AI Solution</h3>
                     <p>
-                        In this project, we will be building a Transfer learning model that can detect and classify
-                        types of Diabetic Retinopathy. A web application is integrated with the model, from where the
-                        user can upload a Diabetic Retinopathy (DR) image like Mild DR, Severe DR, etc., and see the
-                        analyzed results on UserInterface.
+                        We utilize Transfer Learning (Xception/InceptionV3) to automate classification. Our web portal
+                        allows instant analysis of fundus images, categorizing them from "No DR" to "Proliferative DR"
+                        for rapid triage.
                     </p>
                 </div>
             </div>
         </div>
     </main>
+
+    <footer style="text-align: center; padding: 20px; color: var(--text-muted); font-size: 0.9rem; margin-top: 40px;">
+        &copy; 2026 NeuroRetina Clinic. All Rights Reserved.
+    </footer>
 </body>
 
 </html>
