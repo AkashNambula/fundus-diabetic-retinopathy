@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Diabetic Retinopathy Detection App
 
 ## Overview
@@ -64,3 +65,6 @@ Before running the application, ensure you have the following installed:
 2.  Upload a retinal fundus image (supported formats: JPG, PNG).
 3.  Click **Analyze Image**.
 4.  View the prediction result and the severity stage.
+=======
+# fundus-diabetic-retinopathy
+>>>>>>> bdab03fe47c6a67bf3cf7aed6bf20c7cff3ca3d0
